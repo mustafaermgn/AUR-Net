@@ -1,0 +1,106 @@
+{
+    "version": "augmentation_policy_v1",
+    "status": "provisional",
+    "image_size": 224,
+    "input_range": [
+        0.0,
+        1.0
+    ],
+    "output_range": [
+        0.0,
+        1.0
+    ],
+    "apply_before_normalization": true,
+    "online_augmentation": true,
+    "save_augmented_images": false,
+    "splits": {
+        "train": true,
+        "validate": false,
+        "test": false,
+        "expert_test": false,
+        "external_test": false
+    },
+    "common_augmentation": {
+        "shared_across_ablation_experiments": true,
+        "brightness": {
+            "enabled": true,
+            "probability": 0.3,
+            "factor_range": [
+                0.9,
+                1.1
+            ]
+        },
+        "contrast": {
+            "enabled": true,
+            "probability": 0.3,
+            "factor_range": [
+                0.9,
+                1.1
+            ]
+        },
+        "rotation": {
+            "enabled": false,
+            "candidate_probability": 0.2,
+            "candidate_degrees": [
+                -5.0,
+                5.0
+            ]
+        },
+        "translation": {
+            "enabled": false,
+            "candidate_probability": 0.2,
+            "candidate_fraction": [
+                -0.02,
+                0.02
+            ]
+        }
+    },
+    "robustness_candidates": {
+        "enabled_only_for_robustness_experiments": true,
+        "gaussian_noise": {
+            "status": "candidate",
+            "mean": 0.0,
+            "std_range": [
+                0.005,
+                0.015
+            ]
+        },
+        "gamma": {
+            "status": "candidate",
+            "range": [
+                0.9,
+                1.1
+            ]
+        },
+        "non_anatomical_perturbation": {
+            "status": "pending_design",
+            "hard_anatomical_cropping": false
+        }
+    },
+    "disabled_transforms": [
+        "horizontal_flip",
+        "vertical_flip",
+        "random_crop",
+        "cutmix",
+        "mixup",
+        "elastic_transform"
+    ],
+    "mask_policy": {
+        "synchronized_spatial_transforms": true,
+        "image_interpolation": "bilinear",
+        "mask_interpolation": "nearest",
+        "intensity_transforms_modify_masks": false,
+        "preserve_binary_masks": true,
+        "recompute_union_mask": true
+    },
+    "reproducibility": {
+        "seed": 42,
+        "deterministic_replay_required": true,
+        "common_rng_isolation_required": true,
+        "robustness_rng_isolation_required": true
+    },
+    "evaluation_policy": {
+        "validation_only_parameter_selection": true,
+        "test_tuning_allowed": false
+    }
+}

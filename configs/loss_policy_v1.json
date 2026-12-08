@@ -1,0 +1,174 @@
+{
+    "version": "loss_policy_v1",
+    "status": "provisional_design",
+    "classes": [
+        "Atelectasis",
+        "Cardiomegaly",
+        "Consolidation",
+        "Pneumonia",
+        "Pneumothorax",
+        "Pleural Effusion"
+    ],
+    "num_classes": 6,
+    "task": "multi_label_classification",
+    "classification": {
+        "method": "weighted_bce_with_logits",
+        "input": "raw_logits",
+        "target_range": [
+            0.0,
+            1.0
+        ],
+        "label_weight_range": [
+            0.0,
+            1.0
+        ],
+        "positive_class_weight_strategy": "sqrt_common",
+        "positive_class_weights": [
+            1.0,
+            1.1172282695770264,
+            1.8487882614135742,
+            1.8015145063400269,
+            2.4816925525665283,
+            1.0839717388153076
+        ],
+        "class_weight_sha256": "eee62596a77b3ae11cb9377e591d3c3c6a1367c16284217b862568e7f689fc60",
+        "reduction": "sum_weighted_loss_over_sum_label_weights",
+        "zero_active_weight_policy": "zero_classification_contribution",
+        "accumulation_normalization": "total_active_weight_per_window",
+        "numerical_compute_dtype": "float32"
+    },
+    "uncertainty": {
+        "baseline_strategy": "u_ignore",
+        "aur_strategy": "aur_weighted_soft",
+        "uncertain_target": 0.5,
+        "uncertain_weight": 0.3,
+        "weak_negative_weight": 0.7,
+        "missing_label_weight": 0.0,
+        "predictive_uncertainty": "separate_later_stage"
+    },
+    "anatomy": {
+        "status": "candidate",
+        "method": "bce_plus_soft_dice",
+        "bce_coefficient": 0.5,
+        "dice_coefficient": 0.5,
+        "organs": [
+            "Left Lung",
+            "Right Lung",
+            "Heart"
+        ],
+        "default_lambda": 0.1,
+        "hard_anatomical_cropping": false,
+        "masks_required_at_inference": false,
+        "model_output_contract": "pending_architecture_integration"
+    },
+    "robustness": {
+        "status": "candidate",
+        "method": "sigmoid_probability_mse",
+        "reference_input": "image",
+        "perturbed_input": "perturbed_image",
+        "default_lambda": 0.1,
+        "reference_stop_gradient": "pending_decision",
+        "shared_model_parameters": true
+    },
+    "combined": {
+        "formula": "L_cls_U + lambda_A * L_A + lambda_R * L_R",
+        "inactive_components": "zero_contribution",
+        "skip_optimizer_window": "only_when_all_objectives_inactive"
+    },
+    "evaluation": {
+        "parameter_selection_split": "validate",
+        "test_tuning_allowed": false,
+        "strict_evaluation_mask": true
+    },
+    "experiments": [
+        {
+            "experiment": "e00_baseline",
+            "config_sha256": "f232deb8693ef9e65c1a351ca7300da2aca18f12cfd8a420491d62c227aa3fee",
+            "anatomy_enabled": false,
+            "uncertainty_enabled": false,
+            "robustness_enabled": false,
+            "label_strategy": "u_ignore",
+            "anatomy_lambda": 0.0,
+            "robustness_lambda": 0.0
+        },
+        {
+            "experiment": "e01_anatomy",
+            "config_sha256": "288a4a3276b5d6e768c44749bf2f1ecc5de9b939da45bae9d4c4baf49b6b7e92",
+            "anatomy_enabled": true,
+            "uncertainty_enabled": false,
+            "robustness_enabled": false,
+            "label_strategy": "u_ignore",
+            "anatomy_lambda": 0.1,
+            "robustness_lambda": 0.0
+        },
+        {
+            "experiment": "e02_uncertainty",
+            "config_sha256": "66ed793ca0b9a91af72a7c32b25638369261058505ab02856eae770e7c125df5",
+            "anatomy_enabled": false,
+            "uncertainty_enabled": true,
+            "robustness_enabled": false,
+            "label_strategy": "aur_weighted_soft",
+            "anatomy_lambda": 0.0,
+            "robustness_lambda": 0.0
+        },
+        {
+            "experiment": "e03_robustness",
+            "config_sha256": "465ab63dd0a48d52785ebe541c0ce7ecaa3962eb1f3ea29834eeecd5d7ba2231",
+            "anatomy_enabled": false,
+            "uncertainty_enabled": false,
+            "robustness_enabled": true,
+            "label_strategy": "u_ignore",
+            "anatomy_lambda": 0.0,
+            "robustness_lambda": 0.1
+        },
+        {
+            "experiment": "e04_anatomy_uncertainty",
+            "config_sha256": "17459fd1911d1643e27e1baed1aebe7ff59d5824702401616066f4d7837d0bea",
+            "anatomy_enabled": true,
+            "uncertainty_enabled": true,
+            "robustness_enabled": false,
+            "label_strategy": "aur_weighted_soft",
+            "anatomy_lambda": 0.1,
+            "robustness_lambda": 0.0
+        },
+        {
+            "experiment": "e05_anatomy_robustness",
+            "config_sha256": "b74b339674d2bbed545236e100e109fbb0de3a99ea41236c845d09bb4f6abb4a",
+            "anatomy_enabled": true,
+            "uncertainty_enabled": false,
+            "robustness_enabled": true,
+            "label_strategy": "u_ignore",
+            "anatomy_lambda": 0.1,
+            "robustness_lambda": 0.1
+        },
+        {
+            "experiment": "e06_uncertainty_robustness",
+            "config_sha256": "7832c860bd2bd97e1cf0b3dffdc1389875824b68017e6becc0ac71601623b7cd",
+            "anatomy_enabled": false,
+            "uncertainty_enabled": true,
+            "robustness_enabled": true,
+            "label_strategy": "aur_weighted_soft",
+            "anatomy_lambda": 0.0,
+            "robustness_lambda": 0.1
+        },
+        {
+            "experiment": "e07_aur_net",
+            "config_sha256": "2c925c3106afad88797946482d4b4e7a4e373fb1ca1097c7256298ffe8c4aa4e",
+            "anatomy_enabled": true,
+            "uncertainty_enabled": true,
+            "robustness_enabled": true,
+            "label_strategy": "aur_weighted_soft",
+            "anatomy_lambda": 0.1,
+            "robustness_lambda": 0.1
+        }
+    ],
+    "limitations": [
+        "Loss coefficients are provisional.",
+        "Positive class weighting affects calibration.",
+        "Soft labels are not verified disease probabilities.",
+        "Anatomical masks are not pathology masks.",
+        "Perturbations may affect diagnostic information.",
+        "Consistency alone does not establish bias reduction.",
+        "Clinical validity has not been established."
+    ]
+}

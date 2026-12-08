@@ -1,0 +1,136 @@
+{
+  "version": "calibration_metrics_contract_v1",
+  "stage": "2.11.6.1",
+  "classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Pneumonia",
+    "Pneumothorax",
+    "Pleural Effusion"
+  ],
+  "task": "multi_label_binary_classification",
+  "prediction_type": "positive_class_probability",
+  "input_contract": {
+    "targets_shape": [
+      "N",
+      6
+    ],
+    "probabilities_shape": [
+      "N",
+      6
+    ],
+    "evaluation_mask_shape": [
+      "N",
+      6
+    ],
+    "probabilities_dtype": "floating",
+    "evaluation_mask_dtype": "boolean",
+    "active_targets": [
+      0,
+      1
+    ],
+    "probability_range": [
+      0.0,
+      1.0
+    ],
+    "global_probability_finiteness": true,
+    "mask_before_metric_calculation": true,
+    "calculation_dtype": "float64"
+  },
+  "evaluation_policy": {
+    "primary": "explicit_positive_negative_only",
+    "include_uncertain": false,
+    "include_missing": false,
+    "include_weak_negative": false,
+    "use_training_label_weights": false,
+    "use_training_class_weights": false,
+    "use_decision_thresholds": false
+  },
+  "brier_score": {
+    "formula": "mean((p-y)^2)",
+    "range": [
+      0.0,
+      1.0
+    ],
+    "probability_clipping": false,
+    "direction": "minimize",
+    "undefined_when": "zero_valid_support"
+  },
+  "ece": {
+    "formula": "sum(bin_count/N * abs(mean_probability-positive_frequency))",
+    "variant": "binary_positive_class_ece",
+    "binning": "equal_width",
+    "n_bins": 15,
+    "interval_policy": "left_closed_right_open_except_last_closed",
+    "bin_edges": [
+      0.0,
+      0.06666666666666667,
+      0.13333333333333333,
+      0.2,
+      0.26666666666666666,
+      0.3333333333333333,
+      0.4,
+      0.4666666666666667,
+      0.5333333333333333,
+      0.6,
+      0.6666666666666666,
+      0.7333333333333333,
+      0.8,
+      0.8666666666666667,
+      0.9333333333333333,
+      1.0
+    ],
+    "empty_bin_contribution": 0.0,
+    "range": [
+      0.0,
+      1.0
+    ],
+    "direction": "minimize",
+    "undefined_when": "zero_valid_support",
+    "report_bin_counts": true,
+    "report_mean_probabilities": true,
+    "report_positive_frequencies": true
+  },
+  "nll": {
+    "formula": "-mean(y*log(p)+(1-y)*log(1-p))",
+    "logarithm": "natural",
+    "epsilon": 1e-07,
+    "clip_only_for_nll": true,
+    "direction": "minimize",
+    "undefined_when": "zero_valid_support"
+  },
+  "aggregation": {
+    "per_class": true,
+    "macro": "equal_mean_of_defined_class_metrics",
+    "micro": "pool_all_valid_label_positions",
+    "micro_ece": "recompute_bins_after_pooling",
+    "report_class_support": true,
+    "report_undefined_classes": true
+  },
+  "calibration_protocol": {
+    "fit_split": "validate",
+    "test_fitting_allowed": false,
+    "test_threshold_optimization_allowed": false,
+    "report_uncalibrated": true,
+    "report_calibrated": true,
+    "temperature_scaling": "positive_global_temperature",
+    "temperature_objective": "masked_unweighted_nll",
+    "mc_dropout_aggregation": "mean_probability",
+    "temperature_mc_order": "must_be_finalized_before_real_fitting"
+  },
+  "edge_cases": {
+    "empty_valid_support": "nan",
+    "single_class_support": "metrics_defined_if_valid_support_positive",
+    "empty_ece_bins": "zero_contribution",
+    "nonfinite_probability": "reject",
+    "probability_outside_range": "reject",
+    "inactive_targets": "ignore"
+  },
+  "serialization": {
+    "undefined_metric": null,
+    "allow_nan_json": false
+  },
+  "source_evaluation_policy_sha256": "1d3418397cd4ce712c39608ae2e2d072d33bc9bae9e7c1384f7b71f9a39d34b1",
+  "research_only": true
+}

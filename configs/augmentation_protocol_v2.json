@@ -1,0 +1,84 @@
+{
+    "version": "augmentation_protocol_v2",
+    "status": "provisional",
+    "policy_file": "augmentation_policy_v2.json",
+    "policy_sha256": "05b99a99054f366b32727c0de3066f97a897d033d384e139fa86bc7d0f6d6ce2",
+    "robustness_module_sha256": "b24c513f871346438c351370ec33e34770dc1ff1cc14ca82df8b006a43107e86",
+    "image_size": 224,
+    "common_augmentation": {
+        "enabled": true,
+        "split": "train",
+        "brightness": {
+            "enabled": true,
+            "probability": 0.3,
+            "factor_range": [
+                0.9,
+                1.1
+            ],
+            "method": "gamma_inverse_factor"
+        },
+        "contrast": {
+            "enabled": true,
+            "probability": 0.3,
+            "factor_range": [
+                0.9,
+                1.1
+            ],
+            "method": "soft_nonlinear"
+        },
+        "rng_stream": 0,
+        "shared_across_experiments": true
+    },
+    "robustness": {
+        "enabled_by_model_flag": true,
+        "split": "train",
+        "rng_stream": 1,
+        "methods_per_sample": 1,
+        "methods": {
+            "gaussian_noise": {
+                "probability": 0.4,
+                "mean": 0.0,
+                "std_range": [
+                    0.005,
+                    0.015
+                ],
+                "clip_range": [
+                    0.0,
+                    1.0
+                ]
+            },
+            "gamma": {
+                "probability": 0.3,
+                "gamma_range": [
+                    0.9,
+                    1.1
+                ]
+            },
+            "anatomy_aware_noise": {
+                "probability": 0.3,
+                "mean": 0.0,
+                "std_range": [
+                    0.005,
+                    0.015
+                ],
+                "protected_margin_pixels": 12,
+                "transition_pixels": 8,
+                "distance_metric": "L2",
+                "distance_mask": "DIST_MASK_PRECISE",
+                "clip_range": [
+                    0.0,
+                    1.0
+                ]
+            }
+        }
+    },
+    "spatial_augmentation_enabled": false,
+    "evaluation_augmentation_enabled": false,
+    "save_augmented_images": false,
+    "clinical_validation": false,
+    "limitations": [
+        "Regions outside anatomy masks may contain pathology.",
+        "Anatomy-aware noise is not proof of bias reduction.",
+        "Parameters remain provisional until model evaluation."
+    ]
+}

@@ -1,0 +1,56 @@
+{
+  "version": "publication_analysis_v2_seeds",
+  "amends": "publication_analysis_v1.json",
+  "amendment_type": "addition_only; v1 endpoints, populations and estimation procedures remain unchanged",
+  "recorded_at": "2026-11-28T19:12:00+03:00",
+  "approved_by": "principal investigator (chat approval, 2026-11-28)",
+  "disclosure": {
+    "results_seen_before_this_amendment": [
+      "All eight configurations, seed 42: MIMIC internal and expert-report evaluations",
+      "e00_baseline seed 43: MIMIC internal and expert-report evaluations",
+      "Validation-set learning curves of e00_baseline and e07_aur_net seed 43"
+    ],
+    "results_not_seen_before_this_amendment": [
+      "Any held-out (test) result of e07_aur_net seed 43",
+      "Any result of seed 44",
+      "Any result of e01-e06 at seeds 43 or 44",
+      "Any VinDr-CXR external result"
+    ],
+    "motivation": "With seed 42 only, the paired patient bootstrap reflects test-sample uncertainty conditional on one fitted model. Re-training e00_baseline with seed 43 changed internal macro AP from 0.7769 to 0.7943 (+0.0174), comparable in size to the seed-42 e07-e00 difference (+0.0283). Training-seed variability must therefore be quantified before any superiority claim."
+  },
+  "seeds": {
+    "values": [42, 43, 44],
+    "primary_seed": 42,
+    "configurations": "all eight registered configurations e00-e07",
+    "identical_across_seeds": "data splits, images, labels, hyperparameters, training budget, early-stopping rule, evaluation protocol",
+    "seed_controls": "classifier-head initialisation, training shuffling, augmentation and robustness perturbation draws, MC-dropout draws",
+    "run_naming": "<experiment> for seed 42; <experiment>_s<seed> otherwise",
+    "exclusion_policy": "no completed run is excluded, replaced or re-run with another seed; a run that fails technically is resumed from its last checkpoint with the same seed and the failure is reported"
+  },
+  "endpoints": {
+    "primary": "macro/average_precision on the MIMIC internal test (unchanged from v1)",
+    "primary_pair": ["e07_aur_net", "e00_baseline"],
+    "secondary_unchanged": ["macro/auroc", "expert/strict macro average precision"],
+    "added_secondary": [
+      {
+        "name": "per-class average precision lift",
+        "definition": "AP minus the class positive prevalence among evaluable labels of the same population; reported per class and as a macro mean",
+        "reason": "explicit-label evaluation yields very different prevalences across classes (e.g. Atelectasis internal test 471 positive / 12 negative), so raw macro AP partly reflects prevalence"
+      }
+    ],
+    "reporting_caveat": "per-class support (positives/negatives) is reported next to every per-class metric; Atelectasis results are flagged as unreliable because of the small number of negatives"
+  },
+  "aggregation_across_seeds": {
+    "per_configuration": "mean and sample standard deviation over the three seeds, plus every individual seed value",
+    "per_contrast": "for each seed s, the paired patient-cluster bootstrap difference e07(s) - e00(s) with its 95% interval, using the v1 bootstrap procedure; plus the mean difference over seeds"
+  },
+  "decision_rule": {
+    "claim": "e07_aur_net improves on e00_baseline in the primary endpoint",
+    "made_only_if": [
+      "the mean over the three seeds of the paired difference e07(s) - e00(s) in internal macro AP is greater than 0",
+      "and, for every seed s in {42, 43, 44}, the lower bound of the 95% paired bootstrap interval of e07(s) - e00(s) is greater than 0"
+    ],
+    "otherwise": "report that a consistent improvement was not demonstrated, with all estimates and intervals",
+    "other_contrasts": "all other configurations, endpoints and cohorts are secondary or exploratory, reported with nominal intervals and without superiority claims"
+  }
+}

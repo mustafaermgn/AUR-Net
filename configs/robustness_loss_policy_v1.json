@@ -1,0 +1,143 @@
+{
+    "version": "robustness_loss_policy_v1",
+    "status": "provisional_design",
+    "classes": [
+        "Atelectasis",
+        "Cardiomegaly",
+        "Consolidation",
+        "Pneumonia",
+        "Pneumothorax",
+        "Pleural Effusion"
+    ],
+    "num_classes": 6,
+    "method": "sigmoid_probability_mse",
+    "input_contract": {
+        "reference": "reference_logits",
+        "perturbed": "perturbed_logits",
+        "shape": [
+            "batch",
+            6
+        ],
+        "input_type": "raw_logits",
+        "same_device_required": true,
+        "finite_values_required": true,
+        "empty_batch_allowed": false
+    },
+    "gradient_policy": {
+        "reference_stop_gradient": true,
+        "perturbed_gradient_enabled": true,
+        "shared_model_parameters": true,
+        "reference_classification_gradient_preserved": true,
+        "symmetric_mse_comparison": "optional_validation_ablation"
+    },
+    "numerical_policy": {
+        "compute_dtype": "float32",
+        "disable_autocast_inside_loss": true,
+        "activation": "sigmoid",
+        "loss_range": [
+            0.0,
+            1.0
+        ]
+    },
+    "reduction": {
+        "method": "mean",
+        "numerator": "sum_squared_probability_errors",
+        "denominator": "batch_size_times_num_classes",
+        "accumulation": "total_elements_per_window"
+    },
+    "label_policy": {
+        "label_weights_used": false,
+        "class_weights_used": false,
+        "missing_label_samples_included": true
+    },
+    "augmentation": {
+        "reference_input": "image",
+        "perturbed_input": "perturbed_image",
+        "methods": [
+            "gaussian_noise",
+            "gamma",
+            "anatomy_aware_noise"
+        ],
+        "probabilities": [
+            0.4,
+            0.3,
+            0.3
+        ],
+        "train_only": true,
+        "hard_anatomical_cropping": false
+    },
+    "default_lambda": 0.1,
+    "evaluation": {
+        "parameter_selection_split": "validate",
+        "test_tuning_allowed": false
+    },
+    "pending_model_integration": {
+        "batch_normalization_policy": "pending",
+        "dropout_policy": "pending",
+        "full_model_memory_validation": "pending"
+    },
+    "provenance": {
+        "original_loss_policy_sha256": "426005ebc4821736549e4f38e49fd2c29375f24776ce28874c271798533fd68f",
+        "augmentation_policy_sha256": "05b99a99054f366b32727c0de3066f97a897d033d384e139fa86bc7d0f6d6ce2",
+        "anatomy_acceptance_sha256": "7f0e620ae4afd2043507bfd9a61b04f01c4ad3365755cb4b164901284b85b792",
+        "robustness_augmentation_sha256": "b24c513f871346438c351370ec33e34770dc1ff1cc14ca82df8b006a43107e86",
+        "augmented_dataset_sha256": "e58ad08752dc7ec253cd5de044ce13d8d4899d2279f9bb8ee761b068986ae597"
+    },
+    "experiments": [
+        {
+            "experiment": "e00_baseline",
+            "robustness_enabled": false,
+            "robustness_lambda": 0.0,
+            "config_sha256": "306c954307c5548a187dfeba9224d2edb18dd0f1b27e6c6cf9c9147091c7fd92"
+        },
+        {
+            "experiment": "e01_anatomy",
+            "robustness_enabled": false,
+            "robustness_lambda": 0.0,
+            "config_sha256": "cc056799fade487d5b692c1981b775c5d63955cfe8715f97ece44a36d81b2c1e"
+        },
+        {
+            "experiment": "e02_uncertainty",
+            "robustness_enabled": false,
+            "robustness_lambda": 0.0,
+            "config_sha256": "cd20e225e6d865a6598339f7cc6e7747b919dbf579f47764573e09404617e274"
+        },
+        {
+            "experiment": "e03_robustness",
+            "robustness_enabled": true,
+            "robustness_lambda": 0.1,
+            "config_sha256": "e03c1e973804ff3a76c609ac47ad9939e8e5f04f50ee830b38536f34fb237b54"
+        },
+        {
+            "experiment": "e04_anatomy_uncertainty",
+            "robustness_enabled": false,
+            "robustness_lambda": 0.0,
+            "config_sha256": "092a8eccaa0e12b5c37746f47ae2c6512b94781b8d638a271df3f75bfea54429"
+        },
+        {
+            "experiment": "e05_anatomy_robustness",
+            "robustness_enabled": true,
+            "robustness_lambda": 0.1,
+            "config_sha256": "cbc1ddae614c593148a348509e1dc532aa0dabc61747a0bbed4ed7c79373959f"
+        },
+        {
+            "experiment": "e06_uncertainty_robustness",
+            "robustness_enabled": true,
+            "robustness_lambda": 0.1,
+            "config_sha256": "97af979ed021d34b74996d33493689119b48f07e6f157d2521f160e292b0d176"
+        },
+        {
+            "experiment": "e07_aur_net",
+            "robustness_enabled": true,
+            "robustness_lambda": 0.1,
+            "config_sha256": "5038a4b3123027b2b822ffcad79206adeb85d915e9531318064330bea83db552"
+        }
+    ],
+    "limitations": [
+        "Consistency does not guarantee correct predictions.",
+        "Stop-gradient is a provisional design choice.",
+        "Perturbations are not clinically validated.",
+        "Anatomy-aware noise does not guarantee pathology-free regions.",
+        "Bias reduction and external generalization remain unmeasured."
+    ]
+}

@@ -1,0 +1,120 @@
+{
+  "version": "masked_multilabel_contract_v1",
+  "stage": "2.11.4.1",
+  "classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Pneumonia",
+    "Pneumothorax",
+    "Pleural Effusion"
+  ],
+  "num_classes": 6,
+  "input_contract": {
+    "array_type": "numpy.ndarray",
+    "shape": [
+      "N",
+      6
+    ],
+    "probabilities_dtype": "floating",
+    "targets_dtype": "real_numeric_or_boolean",
+    "evaluation_mask_dtype": "bool",
+    "all_probabilities_finite": true,
+    "all_probabilities_range": [
+      0.0,
+      1.0
+    ],
+    "active_targets_allowed": [
+      0,
+      1
+    ],
+    "inactive_target_values_ignored": true,
+    "inactive_probabilities_must_be_valid": true,
+    "allow_empty_dataset": true,
+    "input_mutation_allowed": false
+  },
+  "evaluation_policy": {
+    "name": "explicit_positive_negative_only",
+    "positive_label": 1,
+    "negative_label": 0,
+    "uncertain_label": -1,
+    "missing_label": "NaN",
+    "uncertain_labels_included": false,
+    "missing_labels_included": false,
+    "weak_negative_labels_included": false,
+    "training_weights_used": false,
+    "mask_source": "explicit_evaluation_mask",
+    "infer_mask_from_placeholder_targets": false
+  },
+  "threshold_policy": {
+    "default": 0.5,
+    "allowed_range": [
+      0.0,
+      1.0
+    ],
+    "scalar_supported": true,
+    "per_class_vector_supported": true,
+    "comparison": ">=",
+    "comparison_dtype": "float64",
+    "optimization_performed": false
+  },
+  "metrics": [
+    "auroc",
+    "average_precision",
+    "f1",
+    "precision",
+    "sensitivity",
+    "specificity",
+    "accuracy",
+    "balanced_accuracy"
+  ],
+  "support_fields": [
+    "total_samples",
+    "valid_samples",
+    "ignored_samples",
+    "positive_support",
+    "negative_support",
+    "prevalence"
+  ],
+  "undefined_policy": {
+    "ranking_requires_both_classes": true,
+    "threshold_zero_denominator": "NaN",
+    "json_undefined_value": null,
+    "empty_class_is_retained": true
+  },
+  "integration": {
+    "ranking_argument_order": [
+      "probabilities",
+      "targets",
+      "mask"
+    ],
+    "threshold_argument_order": [
+      "targets",
+      "probabilities",
+      "evaluation_mask",
+      "thresholds"
+    ],
+    "use_keyword_arguments_where_supported": true,
+    "support_counts_must_agree": true,
+    "modify_existing_metric_modules": false
+  },
+  "scope": {
+    "per_class_metrics": true,
+    "macro_aggregation": false,
+    "micro_aggregation": false,
+    "threshold_optimization": false,
+    "calibration_metrics": false,
+    "bootstrap_intervals": false,
+    "clinical_validation": false
+  },
+  "research_safety": {
+    "test_tuning_allowed": false,
+    "actual_training_started": false
+  },
+  "provenance": {
+    "previous_report_sha256": "6654ca7ecc3d39d82f6cc0e49071695a5c191497e82e8f2a4cdf52345d5b6fbf",
+    "ranking_source_sha256": "75bbc5ea76624eeccf49283259cb17008e26773b98547b1225f1c45bfea03080",
+    "threshold_source_sha256": "3a1fcde2637a97bee82ffdf84b8efa73e3460693f1092a349f03dfa96097c292",
+    "evaluation_policy_sha256": "1d3418397cd4ce712c39608ae2e2d072d33bc9bae9e7c1384f7b71f9a39d34b1"
+  }
+}

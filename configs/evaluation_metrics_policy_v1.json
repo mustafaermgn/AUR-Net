@@ -1,0 +1,245 @@
+{
+  "version": "evaluation_metrics_policy_v1",
+  "status": "provisional",
+  "research_only": true,
+  "seed": 42,
+  "classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Pneumonia",
+    "Pneumothorax",
+    "Pleural Effusion"
+  ],
+  "classification": {
+    "primary_metric": "macro_average_precision",
+    "secondary_ranking_metric": "macro_auroc",
+    "average_precision_method": "sklearn_average_precision",
+    "threshold_metrics": [
+      "f1",
+      "precision",
+      "sensitivity",
+      "specificity",
+      "accuracy",
+      "balanced_accuracy"
+    ],
+    "ranking_metrics": [
+      "auroc",
+      "average_precision"
+    ],
+    "input_type": "probabilities",
+    "probability_range": [
+      0.0,
+      1.0
+    ],
+    "reject_nonfinite_probabilities": true,
+    "apply_training_class_weights": false,
+    "apply_training_label_weights": false,
+    "undefined_metric_policy": "nan_with_support",
+    "single_class_ranking_policy": "undefined",
+    "report_confusion_counts": true,
+    "report_positive_support": true,
+    "report_negative_support": true,
+    "report_prevalence": true
+  },
+  "label_masking": {
+    "primary_policy": "explicit_positive_negative_only",
+    "valid_targets": [
+      0,
+      1
+    ],
+    "uncertain_labels": "exclude",
+    "missing_labels": "exclude",
+    "weak_negative_labels": "exclude_primary",
+    "apply_mask_before_metric": true,
+    "require_boolean_mask": true,
+    "allow_soft_evaluation_targets": false
+  },
+  "aggregation": {
+    "methods": [
+      "per_class",
+      "macro",
+      "micro"
+    ],
+    "macro_weighting": "equal_class_weight",
+    "macro_undefined_policy": "exclude_and_report",
+    "report_valid_class_count": true,
+    "report_excluded_classes": true,
+    "micro_policy": "flatten_valid_label_positions",
+    "comparison_requires_common_class_support": true
+  },
+  "thresholds": {
+    "selection_split": "validate",
+    "strategy": "per_class",
+    "objective": "f1",
+    "default_threshold": 0.5,
+    "candidate_min": 0.01,
+    "candidate_max": 0.99,
+    "candidate_step": 0.01,
+    "tie_break": "closest_to_0.5_then_lower",
+    "single_class_fallback": 0.5,
+    "prediction_rule": "probability_greater_equal_threshold",
+    "minimum_positive_support": 10,
+    "minimum_negative_support": 10,
+    "low_support_fallback": 0.5,
+    "report_fallback_reason": true,
+    "freeze_before_test": true,
+    "test_threshold_optimization": false
+  },
+  "calibration": {
+    "metrics": [
+      "brier_score",
+      "ece",
+      "nll"
+    ],
+    "ece_bins": 15,
+    "ece_binning": "equal_width",
+    "ece_type": "binary_positive_probability",
+    "empty_bins": "ignore",
+    "nll_epsilon": 1e-07,
+    "calibration_fit_split": "validate",
+    "report_before_after_calibration": true,
+    "temperature_scaling": {
+      "enabled_for_uncertainty_experiments": true,
+      "candidate": "global_positive_temperature",
+      "objective": "masked_unweighted_nll",
+      "fit_on_validation_only": true,
+      "test_refitting": false
+    }
+  },
+  "predictive_uncertainty": {
+    "mc_dropout_samples": 20,
+    "probability_aggregation": "mean_probability",
+    "metrics": [
+      "predictive_entropy",
+      "predictive_variance",
+      "mutual_information"
+    ],
+    "keep_batch_normalization_in_eval": true,
+    "clinical_rejection_threshold_defined": false
+  },
+  "bootstrap": {
+    "enabled": true,
+    "replicates": 2000,
+    "confidence_level": 0.95,
+    "method": "percentile",
+    "seed": 42,
+    "internal_unit": "subject_id",
+    "expert_unit": "subject_id",
+    "external_unit": "patient_if_verified_else_image",
+    "paired_model_comparison": true,
+    "resample_with_replacement": true,
+    "undefined_replicates": "exclude_and_report",
+    "minimum_valid_fraction": 0.95,
+    "report_valid_replicates": true,
+    "refit_thresholds_inside_bootstrap": false
+  },
+  "anatomy": {
+    "organs": [
+      "Left Lung",
+      "Right Lung",
+      "Heart"
+    ],
+    "metrics": [
+      "dice",
+      "iou"
+    ],
+    "mask_threshold": 0.5,
+    "report_per_organ": true,
+    "report_macro": true,
+    "reference": "CheXmask_pseudo_masks",
+    "reference_is_manual_ground_truth": false,
+    "organ_masks_are_disease_masks": false
+  },
+  "localization": {
+    "dataset": "VinDr-CXR",
+    "metrics": [
+      "pointing_game",
+      "localization_iou"
+    ],
+    "eligible_classes": [
+      "Atelectasis",
+      "Cardiomegaly",
+      "Consolidation",
+      "Pneumothorax",
+      "Pleural Effusion"
+    ],
+    "excluded_classes": {
+      "Pneumonia": "no_target_bounding_boxes"
+    },
+    "positive_annotated_images_only": true,
+    "coordinate_system": "original_image",
+    "heatmap_threshold_policy": "define_before_test",
+    "localization_protocol_finalized": false
+  },
+  "robustness": {
+    "metrics": [
+      "auroc_drop",
+      "average_precision_drop",
+      "prediction_drift"
+    ],
+    "drop_definition": "clean_minus_perturbed",
+    "paired_image_comparison": true,
+    "same_evaluation_mask": true,
+    "same_frozen_thresholds": true,
+    "perturbation_protocol_finalized": false,
+    "outside_anatomy_is_nonpathological": false
+  },
+  "subgroups": {
+    "view_groups": [
+      "AP",
+      "PA"
+    ],
+    "metrics": [
+      "auroc",
+      "average_precision",
+      "sensitivity",
+      "specificity"
+    ],
+    "report_group_support": true,
+    "report_group_prevalence": true,
+    "report_worst_group": true,
+    "report_absolute_group_gap": true,
+    "causal_bias_claim_allowed": false
+  },
+  "datasets": {
+    "train": {
+      "images": 16234,
+      "purpose": "training"
+    },
+    "validate": {
+      "images": 1766,
+      "purpose": "model_selection_threshold_calibration"
+    },
+    "internal_test": {
+      "images": 2000,
+      "primary_policy": "strict",
+      "bootstrap_unit": "subject_id"
+    },
+    "expert_test": {
+      "images": 665,
+      "studies": 596,
+      "primary_level": "study",
+      "secondary_level": "image",
+      "aggregation": "mean_probability",
+      "primary_policy": "strict",
+      "secondary_policy": "no_finding_extended",
+      "sensitivity_policy": "unmentioned_negative",
+      "independent_of_internal_test": false
+    },
+    "external_test": {
+      "dataset": "VinDr-CXR",
+      "images": 3000,
+      "readiness": "pending_integrity_validation",
+      "test_tuning_allowed": false
+    }
+  },
+  "safety": {
+    "test_used_for_model_selection": false,
+    "test_used_for_threshold_selection": false,
+    "test_used_for_calibration": false,
+    "external_test_used_for_training": false,
+    "expert_test_used_for_training": false,
+    "clinical_validation": false
+  }
+}

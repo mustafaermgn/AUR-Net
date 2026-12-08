@@ -1,0 +1,121 @@
+{
+  "version": "threshold_metrics_contract_v1",
+  "status": "provisional",
+  "research_only": true,
+  "seed": 42,
+  "classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Pneumonia",
+    "Pneumothorax",
+    "Pleural Effusion"
+  ],
+  "metrics": [
+    "f1",
+    "precision",
+    "sensitivity",
+    "specificity",
+    "accuracy",
+    "balanced_accuracy"
+  ],
+  "input": {
+    "container": "numpy_ndarray",
+    "binary_shape": [
+      "N"
+    ],
+    "multilabel_shape": [
+      "N",
+      6
+    ],
+    "probability_dtype": "real_floating",
+    "probability_range": [
+      0.0,
+      1.0
+    ],
+    "active_probabilities_finite": true,
+    "active_targets": [
+      0,
+      1
+    ],
+    "target_dtype": "real_numeric_or_boolean",
+    "mask_dtype": "boolean",
+    "mask_before_value_validation": true,
+    "ignore_inactive_values": true,
+    "reject_complex_arrays": true,
+    "allow_empty_dataset": true,
+    "mutate_inputs": false
+  },
+  "threshold": {
+    "default": 0.5,
+    "allowed_range": [
+      0.0,
+      1.0
+    ],
+    "finite_required": true,
+    "scalar_supported": true,
+    "per_class_vector_supported": true,
+    "per_class_vector_shape": [
+      6
+    ],
+    "comparison": "greater_equal",
+    "allow_boolean_threshold": false,
+    "optimize_in_metric_module": false
+  },
+  "confusion_matrix": {
+    "layout": [
+      [
+        "TN",
+        "FP"
+      ],
+      [
+        "FN",
+        "TP"
+      ]
+    ],
+    "rows": "actual",
+    "columns": "predicted",
+    "count_dtype": "int64",
+    "weighted_counts": false
+  },
+  "formulas": {
+    "sensitivity": "TP / (TP + FN)",
+    "specificity": "TN / (TN + FP)",
+    "precision": "TP / (TP + FP)",
+    "f1": "2TP / (2TP + FP + FN)",
+    "accuracy": "(TP + TN) / (TP + TN + FP + FN)",
+    "balanced_accuracy": "(sensitivity + specificity) / 2"
+  },
+  "undefined_policy": {
+    "zero_denominator": "nan",
+    "balanced_accuracy": "nan_if_sensitivity_or_specificity_undefined",
+    "f1_computed_directly_from_counts": true,
+    "json_representation": null,
+    "emit_runtime_warnings": false,
+    "epsilon_in_denominator": false
+  },
+  "support": {
+    "report_total_samples": true,
+    "report_valid_samples": true,
+    "report_ignored_samples": true,
+    "report_positive_support": true,
+    "report_negative_support": true,
+    "report_predicted_positive": true,
+    "report_predicted_negative": true,
+    "report_prevalence": true,
+    "report_confusion_counts": true
+  },
+  "numerical": {
+    "calculation_dtype": "float64",
+    "absolute_tolerance": 1e-12,
+    "relative_tolerance": 1e-10
+  },
+  "evaluation": {
+    "policy": "explicit_positive_negative_only",
+    "apply_training_weights": false,
+    "test_tuning_allowed": false,
+    "macro_aggregation_in_this_module": false,
+    "micro_aggregation_in_this_module": false,
+    "threshold_fitting_in_this_module": false
+  }
+}

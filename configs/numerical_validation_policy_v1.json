@@ -1,0 +1,117 @@
+{
+  "version": "numerical_validation_policy_v1",
+  "status": "provisional",
+  "research_only": true,
+  "seed": 42,
+  "reference_dtype": "float64",
+  "production_loss_dtype": "float32",
+  "reference_device": "cpu",
+  "independent_reference": {
+    "library": "numpy",
+    "use_production_loss_as_reference": false,
+    "stable_sigmoid": true,
+    "stable_softplus": true
+  },
+  "finite_difference": {
+    "method": "central",
+    "reference_dtype": "float64",
+    "step_sizes": [
+      0.0001,
+      1e-05,
+      1e-06
+    ],
+    "primary_step_size": 1e-05,
+    "direct_fp32_finite_difference": false,
+    "gradient_absolute_tolerance": 1e-07,
+    "gradient_relative_tolerance": 1e-05
+  },
+  "fp32_reference_comparison": {
+    "loss_atol": 2e-06,
+    "loss_rtol": 2e-05,
+    "gradient_atol": 2e-06,
+    "gradient_rtol": 0.0002
+  },
+  "amp_reference_comparison": {
+    "loss_absolute_tolerance": 0.0005,
+    "gradient_relative_l2_tolerance": 0.02,
+    "gradient_cosine_minimum": 0.999,
+    "parameter_update_absolute_tolerance": 0.00021
+  },
+  "test_inputs": {
+    "logits": [
+      -1000.0,
+      -100.0,
+      -20.0,
+      -5.0,
+      -1.0,
+      0.0,
+      1.0,
+      5.0,
+      20.0,
+      100.0,
+      1000.0
+    ],
+    "targets": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "label_weights": [
+      0.0,
+      0.3,
+      0.7,
+      1.0
+    ],
+    "class_weights": [
+      1.0,
+      1.5,
+      2.0,
+      3.0
+    ],
+    "anatomy_mask_size": [
+      224,
+      224
+    ],
+    "include_zero_supervision": true,
+    "include_nonfinite_rejection": true
+  },
+  "classification": {
+    "reference": "weighted_stable_bce",
+    "normalization": "sum_label_weights",
+    "zero_weight_policy": "differentiable_zero"
+  },
+  "uncertainty": {
+    "soft_target": 0.5,
+    "uncertain_label_weight": 0.3,
+    "weak_negative_weight": 0.7,
+    "account_for_positive_class_weight": true
+  },
+  "anatomy": {
+    "bce_coefficient": 0.5,
+    "dice_coefficient": 0.5,
+    "dice_epsilon": 1e-06,
+    "independent_organ_sigmoid": true,
+    "empty_target_mask_policy": "reject"
+  },
+  "robustness": {
+    "reference": "sigmoid_probability_mse",
+    "reference_stop_gradient": true,
+    "perturbed_gradient_enabled": true
+  },
+  "combined": {
+    "experiment_count": 8,
+    "anatomy_lambda": 0.1,
+    "robustness_lambda": 0.1,
+    "check_component_gradients": true,
+    "check_shared_parameter_gradients": true
+  },
+  "safety": {
+    "use_validation_images": false,
+    "use_test_images": false,
+    "use_external_test_images": false,
+    "train_final_model": false,
+    "change_production_sources": false,
+    "relax_tolerances_after_failure": false,
+    "clinical_validation": false
+  }
+}

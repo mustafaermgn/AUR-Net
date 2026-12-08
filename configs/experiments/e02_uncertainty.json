@@ -1,0 +1,22 @@
+{
+    "experiment": {
+        "name": "e02_uncertainty"
+    },
+    "data": {
+        "train_label_strategy": "aur_weighted_soft"
+    },
+    "model": {
+        "anatomy_enabled": false,
+        "uncertainty_enabled": true,
+        "robustness_enabled": false
+    },
+    "loss": {
+        "anatomy_lambda": 0.0,
+        "robustness_lambda": 0.0
+    },
+    "uncertainty": {
+        "mc_dropout_enabled": true,
+        "mc_samples": 20,
+        "temperature_scaling_enabled": true
+    }
+}
