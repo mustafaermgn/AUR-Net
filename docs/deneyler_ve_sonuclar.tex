@@ -1,0 +1,239 @@
+% Makalenin ana .tex dosyasında, kaynakçadan önce ekleyin:
+% \input{deneyler_ve_sonuclar}
+% Kaynakça anahtarları ekli makalenin LaTeX kaynağıyla uyumludur.
+
+\section{Deneyler}
+\label{sec:aur-deneyler}
+
+\subsection{Veri kümeleri ve değerlendirme birimi}
+
+MIMIC-CXR-JPG'den seçilen 20.000 frontal göğüs radyografisinde
+atelektazi, kardiyomegali, konsolidasyon, pnömoni, pnömotoraks ve
+plevral efüzyonu inceledik~\cite{johnson2019mimic}. Her görüntü için
+CheXmask'ten sol akciğer, sağ akciğer ve kalp maskeleri
+elde edildi~\cite{gaggion2024chexmask}. Resmî MIMIC bölümlemesini koruyan
+kohortta eğitim için 8.555 hastadan 16.234, doğrulama için 466 hastadan
+1.766, iç test için 275 hastadan 2.000 görüntü kullanıldı.
+Hasta, tetkik ve görüntü düzeyinde bu üç küme arasında örtüşme saptanmadı.
+Görüntüler en-boy oranı korunarak kareye tamamlandı ve
+\(224\times224\) piksele küçültüldü. Aynı geometrik dönüşüm organ
+maskelerine de uygulandı.
+
+İç testte karşılaştırma birimi görüntüydü. Her bulgu için yalnızca
+rapordan açıkça pozitif veya negatif olarak etiketlenen örnekler
+değerlendirildi. Böylece 2.000 görüntüdeki 12.000 olası görüntü--bulgu
+çiftinin 2.999'u puanlamaya girdi. İkinci değerlendirmede uzmanların
+etiketlediği MIMIC raporlarını kullandık. Bu kohortta 268 hastanın
+596 tetkikine ait 665 görüntü vardı. Rapor her tetkik için tek bir
+referans sağladığından, aynı tetkikin görüntülerindeki tahmin
+olasılıklarını sınıf bazında ortaladık. Uzman etiketlerinde de yalnızca
+açık pozitif ve negatif bulguları kullandık. İç testle 257 hasta ve
+390 görüntü ortaktı. Bu karşılaştırma, aynı kurumda farklı bir etiket
+kaynağına göre performansı ölçmektedir.
+
+\subsection{Model yapılandırmaları ve eğitim}
+
+Temel model (M0), ImageNet ağırlıklarıyla başlatılan, altı bulgu için
+ayrı olasılık üreten bir DenseNet-121'dir. Anatomi bileşeni (A),
+ortak kodlayıcıya üç organ maskesini tahmin eden yardımcı bir görev
+ekler. Sınıflandırma sırasında modele maske vermek gerekmez.
+Belirsizlik bileşeni (B), temel modelin eğitim kaybından çıkardığı
+belirsiz etiketleri \(0{,}5\) hedef değeri ve \(0{,}3\) ağırlıkla
+eğitime katar. Çıkarımda 20 Monte Carlo dropout geçişi yapılır.
+Her geçişin çıktısına doğrulama kümesinde belirlenen sıcaklıkla
+ölçekleme uygulanır ve elde edilen olasılıklar ortalanır.
+Dayanıklılık bileşeni (D), aynı görüntünün temiz ve bozulmuş
+sürümlerinde tahminlerin birbirine yakın kalmasını teşvik eder.
+Eğitimde kullanılan bozmalar arasında gama dönüşümü, Gauss gürültüsü
+ve akciğer ile kalp çevresini koruyarak uygulanan gürültü vardır.
+
+Üç bileşenin açık ve kapalı durumlarını \(2\times2\times2\) faktöriyel
+tasarımda birleştirdik. Sekiz yapılandırmanın her birini aynı veri
+bölümlemesi üzerinde 42, 43 ve 44 rastgelelik tohumlarıyla eğittik
+(toplam 24 eğitim). Tüm modellerde AdamW, \(10^{-4}\) öğrenme oranı,
+\(10^{-4}\) ağırlık sönümü ve 16 görüntülük etkin yığın boyutu kullanıldı.
+Eğitim üst sınırı 20 dönemdi. Doğrulama kümesindeki makro ortalama
+kesinlik beş dönem boyunca iyileşmediğinde eğitim durduruldu. Her koşu
+için bu ölçütün en yüksek olduğu dönemin ağırlıkları seçildi.
+
+\subsection{Ölçütler ve istatistiksel karşılaştırma}
+
+Birincil ölçüt, iç testteki makro ortalama kesinliktir (makro AP).
+AP, bir bulgu için karar eşiği değiştikçe kesinliğin duyarlılıkla nasıl
+değiştiğini özetler. Makro ortalamada altı bulgunun her biri eşit
+ağırlık alır. İkincil sıralama ölçütü olarak ROC eğrisi altında kalan
+alanın sınıflar arası ortalamasını (makro AUROC) kullandık.
+Model tablolarındaki standart sapma, aynı veri üzerinde üç ayrı
+eğitimin sonuçları arasındaki değişkenliği gösterir.
+
+Birincil karşılaştırma, tam model (M7, AUR-Net) ile temel modelin (M0)
+iç test makro AP farkıydı. Her tohum için hastaları yerine koyarak
+2.000 kez yeniden örnekledik. Aynı hastanın tüm görüntülerini birlikte
+tuttuk ve iki modeli her tekrarda aynı hastalar üzerinde karşılaştırdık.
+Farkların ortadaki \%95'ini kapsayan yüzdelik güven aralığını (GA)
+hesapladık. Bu aralık, ilgili eğitim tohumu sabitken test hastalarının
+örneklenmesinden doğan belirsizliği gösterir.
+
+İlk analiz tek tohum için planlanmıştı. Tohum 42'nin test sonuçları,
+tohum 43'te temel modelin test sonuçları ve iki modelin doğrulama
+eğrileri görüldükten sonra analiz planı üç tohuma genişletildi.
+Güncellenen planda tutarlı üstünlük için ortalama farkın pozitif olması
+ve her üç tohumda GA alt sınırının sıfırı aşması koşulu getirildi.
+Diğer model ve ölçüt karşılaştırmalarını betimleyici olarak yorumladık.
+
+\section{Sonuçlar}
+\label{sec:aur-sonuclar}
+
+\subsection{Karşılaştırmalı model performansı}
+
+Tablo~\ref{tab:aur-performans}, aynı eğitim ve değerlendirme
+koşullarında hangi bileşen birleşimlerinin daha yüksek sıralama başarısı
+verdiğini göstermektedir. İç testte en yüksek ortalama makro AP
+(\(0{,}8016\)) ve makro AUROC (\(0{,}7904\)) yalnızca anatomi bileşenini
+kullanan M1'de görüldü. Tam model M7 doğrulamada en yüksek makro AP'yi
+elde etti. Uzman etiketli tetkiklerde en yüksek ortalamalar ise birbirine
+çok yakın olan M5 (\(0{,}7534\)) ve M1'e (\(0{,}7532\)) aitti.
+
+\begin{table}[htbp]
+\caption{Karşılaştırmalı model performans tablosu. Değerler üç eğitim
+tohumunun ortalaması \(\pm\) örnek standart sapmasıdır. Tüm ölçütler
+makro ortalamadır. A, B ve D sırasıyla anatomi, belirsizlik ve dayanıklılık
+bileşenleridir. Kalın yazı her sütundaki en yüksek ortalamayı gösterir.}
+\label{tab:aur-performans}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\hline
+ & Doğrulama & \multicolumn{2}{c}{İç test} & Uzman \\
+Model & AP & AP & AUROC & AP \\
+\hline
+M0 (Temel)   & 0,8146\(\pm\)0,0066 & 0,7905\(\pm\)0,0121 & 0,7720\(\pm\)0,0301 & 0,7454\(\pm\)0,0023 \\
+M1 (A)       & 0,8142\(\pm\)0,0005 & \textbf{0,8016}\(\pm\)0,0009 & \textbf{0,7904}\(\pm\)0,0108 & 0,7532\(\pm\)0,0045 \\
+M2 (B)       & 0,8136\(\pm\)0,0025 & 0,7943\(\pm\)0,0041 & 0,7883\(\pm\)0,0047 & 0,7459\(\pm\)0,0039 \\
+M3 (D)       & 0,8097\(\pm\)0,0002 & 0,7970\(\pm\)0,0022 & 0,7864\(\pm\)0,0088 & 0,7449\(\pm\)0,0072 \\
+M4 (A+B)     & 0,8125\(\pm\)0,0033 & 0,7986\(\pm\)0,0071 & 0,7865\(\pm\)0,0110 & 0,7474\(\pm\)0,0049 \\
+M5 (A+D)     & 0,8130\(\pm\)0,0046 & 0,7982\(\pm\)0,0061 & 0,7786\(\pm\)0,0051 & \textbf{0,7534}\(\pm\)0,0113 \\
+M6 (B+D)     & 0,8157\(\pm\)0,0033 & 0,8000\(\pm\)0,0042 & 0,7883\(\pm\)0,0143 & 0,7494\(\pm\)0,0084 \\
+M7 (AUR-Net) & \textbf{0,8162}\(\pm\)0,0020 & 0,7987\(\pm\)0,0062 & 0,7902\(\pm\)0,0061 & 0,7481\(\pm\)0,0139 \\
+\hline
+\end{tabular*}
+\end{table}
+
+\noindent
+Bir bileşenin katkısını diğer bileşenler üzerinden ortalamak için,
+o bileşeni içeren dört yapılandırmanın iç test makro AP ortalamasından
+bileşeni içermeyen dördünün ortalamasını çıkardık. Ortalama fark
+anatomi için \(+0{,}0038\), belirsizlik için \(+0{,}0011\) ve
+dayanıklılık için \(+0{,}0022\) idi. Her bileşen için en az bir
+tohumda fark negatifti.
+
+M7'nin M0'a göre iç test makro AP farkı üç tohumun ortalamasında
+\(+0{,}0082\) idi. Ancak olumlu farkın büyüklüğü tohum 43'te azaldı
+ve tohum 44'te fark yön değiştirdi (Tablo~\ref{tab:aur-tohum}).
+Yalnızca tohum 42'de güven aralığının tamamı sıfırın üzerindeydi.
+Dolayısıyla bu deney, üç bileşeni birlikte kullanmanın temel modele
+göre tutarlı bir sıralama üstünlüğü sağladığını göstermedi.
+Uzman etiketli kohortta ortalama makro AP farkı \(+0{,}0027\) idi.
+Bazı yeniden örneklemelerde bir sınıfın pozitif veya negatif örnekleri
+tükendi. Her tohumda 2.000 tekrarın 1.736'sı geçerli kaldığı ve
+planlanan 1.900 eşiğine ulaşılamadığı için bu kohortta farkın makro AP
+güven aralığı raporlanmadı.
+
+\begin{table}[tbp]
+\caption{Eğitim tohumuna göre AUR-Net ile temel modelin iç test makro AP
+farkı. Güven aralığı hasta düzeyinde eşleştirilmiş yeniden örneklemeye
+dayanır. Farklar yuvarlamadan önce hesaplanmıştır.}
+\label{tab:aur-tohum}
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}crrrr@{}}
+\hline
+Tohum & M0 & M7 & M7\(-\)M0 & \%95 GA (alt, üst) \\
+\hline
+42 & 0,7769 & 0,8052 & \(+0{,}0283\) & \((+0{,}0092,\; +0{,}0521)\) \\
+43 & 0,7943 & 0,7981 & \(+0{,}0039\) & \((-0{,}0086,\; +0{,}0185)\) \\
+44 & 0,8002 & 0,7928 & \(-0{,}0074\) & \((-0{,}0163,\; +0{,}0006)\) \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Bulgulara göre sınıflandırma başarısı}
+
+Atelektazi ve pnömotoraks için AP değerleri belirgin biçimde ayrıştı
+(Tablo~\ref{tab:aur-hastalik}). Atelektazide M7'nin AP'si
+\(0{,}9921\) olsa da değerlendirilebilen 483 örneğin 471'i pozitifti.
+Bu dağılımda rastgele sıralama için referans alınan pozitif oranı
+zaten \(0{,}9752\)'dir. Yalnızca 12 açık negatif örnek bulunması, yüksek
+AP'den hareketle negatif olguların güvenilir biçimde ayırt edildiği
+sonucuna varmayı güçleştirir. Pnömotoraksta pozitif oranı \(0{,}1200\)
+ve M7'nin AP'si \(0{,}2080\) idi. Altı bulgu içinde en düşük AP bu
+sınıfta gözlendi. Bu oranlar, yalnızca açık etiketli örneklerin
+dağılımını yansıtır.
+
+\begin{table}[htbp]
+\caption{İç testte bulgu başına değerlendirilen görüntü sayıları ve
+üç tohumun ortalama AP değerleri. Bir görüntü birden fazla satıra
+katkıda bulunabilir.}
+\label{tab:aur-hastalik}
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Bulgu & Pozitif & Negatif & M0 AP & M7 AP \\
+\hline
+Atelektazi     & 471 &  12 & 0,9894 & 0,9921 \\
+Kardiyomegali  & 523 & 101 & 0,9536 & 0,9582 \\
+Konsolidasyon  & 129 &  59 & 0,9212 & 0,9225 \\
+Pnömoni        & 193 & 159 & 0,7318 & 0,7517 \\
+Pnömotoraks    &  60 & 440 & 0,1988 & 0,2080 \\
+Plevral efüzyon & 649 & 203 & 0,9481 & 0,9599 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Anatomik odaklanma, kalibrasyon ve dayanıklılık}
+
+\paragraph{Anatomik bilgi ve odaklanma (RQ1).}
+AUR-Net'in iç testte organ maskeleriyle örtüşmesini ölçen Dice
+katsayısı, üç tohum ortalamasında sol akciğerde \(0{,}881\), sağ
+akciğerde \(0{,}898\) ve kalpte \(0{,}867\) idi. Yardımcı görev böylece
+CheXmask organ sınırlarını öğrenebildi. Sınıflandırıcının bu bölgeleri
+ne ölçüde kullandığını ayrı bir keşifsel analizle inceledik. Doğrulama
+kümesinde açık pozitif etiketli, sınıf aktivasyon haritası (CAM) sıfırdan
+farklı olan görüntü--bulgu çiftlerinde, harita ağırlığının akciğer ve
+kalp birleşim maskesi içindeki payı M0'da \%47,5, M7'de \%45,6 idi.
+Organ sınırlarıyla yüksek örtüşmeye, tam modelde daha yüksek bir odak
+oranı eşlik etmedi. Lezyonun yerini belirleme başarısı için patolojiye
+özgü konum etiketleriyle ayrı bir değerlendirme gerekir.
+
+\paragraph{Tahmin olasılıklarının kalibrasyonu (RQ2).}
+İç testte sınıf bazında beklenen kalibrasyon hatasını (ECE), olasılıkları
+15 eşit genişlikte aralığa bölerek hesapladık. Bu ölçüt, her aralıkta
+tahmin edilen olasılıkla gözlenen pozitif oranı arasındaki farkı özetler.
+Brier skoru ise olasılıkla ikili sonuç arasındaki karesel hatanın
+ortalamasıdır. Her iki ölçütte de düşük değer daha iyidir.
+Üç tohumun ortalamasında makro ECE, M0'da \(0{,}1527\), M7'de
+\(0{,}1359\) idi. Makro Brier skoru sırasıyla \(0{,}1544\) ve
+\(0{,}1453\) bulundu. Buna karşılık belirsizlik bileşeninin anatomiyle
+birleştiği M4'te ortalama ECE \(0{,}168\)'e ulaştı. Kalibrasyondaki
+değişimin yönü, belirsizlik bileşenine hangi bileşenlerin eşlik ettiğine
+göre değişti.
+
+\paragraph{Görüntü bozulmaları ve dış geçerlilik (RQ3 ve RQ4).}
+İç test görüntülerine Gauss gürültüsü (\(\sigma=0{,}03\), piksel
+yoğunluğu \([0,1]\) aralığında) eklenince tahmin olasılıklarındaki
+ortalama mutlak değişim M0'da \(0{,}141\), M7'de \(0{,}120\) oldu.
+Makro AP kaybı sırasıyla \(0{,}0102\) ve \(0{,}0090\) idi.
+Gama dönüşümünde (\(\gamma=0{,}8\)) M7'nin olasılıkları yine daha az
+değişti (\(0{,}031\) ve M0'da \(0{,}039\)), ancak makro AP kaybı M7'de
+daha büyüktü (\(0{,}0044\) ve M0'da \(0{,}0027\)).
+Bu iki deney, olasılıkların kararlılığı ile hastalık sıralamasının
+korunmasının farklı özellikler olduğunu göstermektedir. Cihaz ve hastane
+işaretlerine bağımlılık bu bozmalarla doğrudan ölçülmedi. Bağımsız
+değerlendirme için VinDr-CXR'ın 3.000 test görüntüsü
+hazırlandı~\cite{nguyen2022vindr}. Bu kohortta sınıflandırma ve lezyon
+yerelleştirme sonuçları henüz elde edilmediğinden, kurumlar arası
+genellenebilirlik sorusu açık kalmaktadır.
