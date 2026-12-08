@@ -1,0 +1,9 @@
+pandas
+opencv-python-headless
+pydicom
+scikit-learn
+scipy
+matplotlib
+tqdm
+psutil
+pytest

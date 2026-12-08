@@ -1,0 +1,49 @@
+[build-system]
+requires = [
+    "setuptools==84.2.1",
+    "wheel==0.48.0"
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aur-net"
+version = "0.1.0"
+description = "Anatomy-Uncertainty-Robustness Network for chest X-ray classification research"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+
+dependencies = [
+    "torch==2.14.1+cu126",
+    "torchvision==0.29.1+cu126",
+    "numpy==2.4.6",
+    "pillow==13.0.0",
+    "pandas==3.1.1",
+    "opencv-python-headless==5.1.0.95",
+    "pydicom==3.0.2",
+    "scikit-learn==1.9.1",
+    "scipy==1.17.1",
+    "matplotlib==3.11.2",
+    "tqdm==4.70.1",
+    "psutil==7.2.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0"
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["aur_net", "aur_net.*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-ra"

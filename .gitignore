@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+envs/
+
+# IDE
+.vscode/
+.idea/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+cookies.txt
+
+# Datasets and medical images
+/data/
+/datasets/
+*.dicom
+*.dcm
+*.npy
+*.npz
+*.csv
+*.csv.gz
+*.parquet
+
+# Model weights
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# Generated experiment outputs
+/outputs/
+/experiments/
+
+# Notebook cache
+.ipynb_checkpoints/
+
+# System
+Thumbs.db
+.DS_Store
+/build/
+/dist/
+.coverage
+htmlcov/
+
+# Local assistant settings
+.claude/
+CLAUDE.md
