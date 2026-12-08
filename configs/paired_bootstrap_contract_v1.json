@@ -1,0 +1,120 @@
+{
+  "schema": "paired_bootstrap_contract_v1",
+  "stage": "2.11.8.5.1",
+  "parent_contract": {
+    "path": "project/configs/bootstrap_contract_v1.json",
+    "sha256": "9c34a2f29094ef649e68d7b8c573a8d07b24fe5eafa1f758bef84f5949ed0c37"
+  },
+  "comparison": {
+    "difference": "candidate_minus_reference",
+    "primary_candidate": "e07_aur_net",
+    "primary_reference": "e00_baseline",
+    "primary_metric": "macro_average_precision",
+    "secondary_metric": "macro_auroc",
+    "metric_directions": {
+      "auroc": "higher",
+      "average_precision": "higher",
+      "f1": "higher",
+      "precision": "higher",
+      "sensitivity": "higher",
+      "specificity": "higher",
+      "accuracy": "higher",
+      "balanced_accuracy": "higher",
+      "brier_score": "lower",
+      "ece": "lower",
+      "nll": "lower"
+    },
+    "allow_negative_differences": true,
+    "metric_count": 88
+  },
+  "alignment": {
+    "same_evaluation_records": true,
+    "unique_record_identifiers": true,
+    "canonical_record_order_required": true,
+    "same_targets": true,
+    "same_evaluation_mask": true,
+    "same_patient_clusters": true,
+    "same_evaluation_policy": true,
+    "prediction_provenance_required": true,
+    "model_specific_frozen_thresholds": true,
+    "model_specific_frozen_calibration": true,
+    "silent_record_intersection_allowed": false
+  },
+  "sampling": {
+    "unit": "patient_cluster",
+    "external_fallback": "image_only_if_patient_identity_unverified",
+    "replacement": true,
+    "same_draws_for_both_models": true,
+    "preserve_cluster_multiplicity": true,
+    "n_replicates": 2000,
+    "seed": 42,
+    "rng": "PCG64",
+    "undefined_redraw_allowed": false
+  },
+  "macro_support": {
+    "policy": "intersection_of_original_metric_specific_support",
+    "fixed_across_replicates": true,
+    "recompute_both_original_macro_values": true,
+    "newly_defined_classes_allowed": false,
+    "missing_required_class": "undefined",
+    "empty_common_support": "undefined"
+  },
+  "difference_validity": {
+    "both_model_metrics_must_be_defined": true,
+    "undefined_difference": "nan",
+    "json_undefined_representation": null,
+    "preserve_all_replicate_positions": true,
+    "finite_difference_range": {
+      "bounded_metrics": [
+        -1.0,
+        1.0
+      ],
+      "nll": "unbounded_signed_finite"
+    }
+  },
+  "confidence_interval": {
+    "method": "percentile",
+    "confidence_level": 0.95,
+    "lower_quantile": 0.025,
+    "upper_quantile": 0.975,
+    "interpolation": "linear",
+    "minimum_valid_fraction": 0.95,
+    "minimum_valid_replicates": 1900,
+    "undefined_original_difference": "undefined",
+    "insufficient_valid_replicates": "undefined",
+    "force_point_inside_interval": false
+  },
+  "refitting": {
+    "threshold_refitting": false,
+    "calibration_refitting": false,
+    "model_refitting": false,
+    "test_based_selection": false
+  },
+  "interpretation": {
+    "positive_difference": "candidate_numeric_value_is_higher",
+    "negative_difference": "candidate_numeric_value_is_lower",
+    "interval_contains_zero": "direction_not_resolved_by_interval",
+    "interval_excludes_zero": "direction_supported_by_nominal_interval",
+    "equivalence_claim_allowed": false,
+    "clinical_superiority_claim_allowed": false,
+    "training_seed_variability_included": false
+  },
+  "multiplicity": {
+    "primary_contrast_count": 1,
+    "primary_contrast": "e07_aur_net_vs_e00_baseline_macro_ap",
+    "other_contrasts": "secondary_or_exploratory",
+    "nominal_intervals_are_adjusted": false,
+    "confirmatory_multiple_comparisons_require": "prespecified_family_and_adjustment",
+    "adjustment_method_finalized": false,
+    "post_hoc_significance_selection_allowed": false
+  },
+  "provenance": {
+    "checkpoint_identity_required": true,
+    "configuration_identity_required": true,
+    "prediction_pipeline_identity_required": true,
+    "threshold_identity_required": true,
+    "evaluation_record_identity_required": true,
+    "sampling_stream_sha256_required": true,
+    "actual_model_predictions_available": false
+  }
+}

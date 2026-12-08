@@ -1,0 +1,203 @@
+{
+    "schema_version": 1,
+    "project": {
+        "name": "AUR-Net",
+        "package_version": "0.1.0",
+        "research_only": true
+    },
+    "experiment": {
+        "name": "baseline",
+        "seed": 42,
+        "status": "provisional"
+    },
+    "paths": {
+        "dataset_root": "D:\\Datasets\\AUR-Net",
+        "project_root": "D:\\Datasets\\AUR-Net\\project",
+        "processed_root": "D:\\Datasets\\AUR-Net\\processed_224_v1",
+        "labels_root": "D:\\Datasets\\AUR-Net\\labels_v1",
+        "class_weights_root": "D:\\Datasets\\AUR-Net\\class_weights_v1",
+        "outputs_root": "D:\\Datasets\\AUR-Net\\project\\outputs",
+        "files": {
+            "images": "processed_224_v1/images.npy",
+            "masks": "processed_224_v1/masks_packed.npy",
+            "geometry": "processed_224_v1/geometry.npy",
+            "metadata": "processed_224_v1/metadata.csv",
+            "completed": "processed_224_v1/completed.npy",
+            "raw_labels": "labels_v1/raw_labels.npy",
+            "label_states": "labels_v1/label_states.npy",
+            "evaluation_targets": "labels_v1/evaluation_targets.npy",
+            "evaluation_mask": "labels_v1/evaluation_mask.npy",
+            "train_indices": "labels_v1/train_indices.npy",
+            "validate_indices": "labels_v1/validate_indices.npy",
+            "test_indices": "labels_v1/test_indices.npy",
+            "class_weights": "class_weights_v1/sqrt_common.npy",
+            "uniform_class_weights": "class_weights_v1/uniform.npy",
+            "u_zero_targets": "labels_v1/u_zero/targets.npy",
+            "u_zero_weights": "labels_v1/u_zero/weights.npy",
+            "u_one_targets": "labels_v1/u_one/targets.npy",
+            "u_one_weights": "labels_v1/u_one/weights.npy",
+            "u_ignore_targets": "labels_v1/u_ignore/targets.npy",
+            "u_ignore_weights": "labels_v1/u_ignore/weights.npy",
+            "u_soft_targets": "labels_v1/u_soft/targets.npy",
+            "u_soft_weights": "labels_v1/u_soft/weights.npy",
+            "aur_weighted_soft_targets": "labels_v1/aur_weighted_soft/targets.npy",
+            "aur_weighted_soft_weights": "labels_v1/aur_weighted_soft/weights.npy"
+        }
+    },
+    "data": {
+        "dataset": "MIMIC-CXR-JPG",
+        "anatomy_dataset": "CheXmask",
+        "classes": [
+            "Atelectasis",
+            "Cardiomegaly",
+            "Consolidation",
+            "Pneumonia",
+            "Pneumothorax",
+            "Pleural Effusion"
+        ],
+        "organs": [
+            "Left Lung",
+            "Right Lung",
+            "Heart"
+        ],
+        "total_images": 20000,
+        "train_images": 16234,
+        "validate_images": 1766,
+        "test_images": 2000,
+        "image_size": 224,
+        "stored_channels": 1,
+        "input_channels": 3,
+        "image_dtype": "uint8",
+        "mask_bitorder": "big",
+        "memory_mapping": true,
+        "normalization": {
+            "type": "imagenet",
+            "mean": [
+                0.485,
+                0.456,
+                0.406
+            ],
+            "std": [
+                0.229,
+                0.224,
+                0.225
+            ]
+        },
+        "train_label_strategy": "u_ignore",
+        "available_label_strategies": [
+            "u_zero",
+            "u_one",
+            "u_ignore",
+            "u_soft",
+            "aur_weighted_soft"
+        ],
+        "evaluation_policy": "explicit_positive_negative_only"
+    },
+    "model": {
+        "backbone": "densenet121",
+        "pretrained_weights": "IMAGENET1K_V1",
+        "num_classes": 6,
+        "output_type": "logits",
+        "multi_label": true,
+        "anatomy_enabled": false,
+        "uncertainty_enabled": false,
+        "robustness_enabled": false,
+        "anatomy_masks_required_at_inference": false
+    },
+    "training": {
+        "device": "cuda:0",
+        "batch_size": 8,
+        "gradient_accumulation_steps": 2,
+        "effective_batch_size": 16,
+        "mixed_precision": true,
+        "amp_dtype": "float16",
+        "grad_scaler": true,
+        "grad_scaler_init_scale": 1024.0,
+        "optimizer": "AdamW",
+        "learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "max_epochs": 20,
+        "early_stopping_patience": 5,
+        "seed": 42,
+        "allow_tf32": false,
+        "cudnn_benchmark": false
+    },
+    "dataloader": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "drop_last": false,
+        "train_shuffle": true,
+        "evaluation_shuffle": false,
+        "memory_mapping": true
+    },
+    "loss": {
+        "classification": "weighted_bce_with_logits",
+        "class_weight_strategy": "sqrt_common",
+        "reduction": "active_weight_mean",
+        "anatomy_lambda": 0.0,
+        "robustness_lambda": 0.0,
+        "zero_weight_window_policy": "skip"
+    },
+    "augmentation": {
+        "enabled": true,
+        "horizontal_flip": false,
+        "vertical_flip": false,
+        "spatial_transforms": [],
+        "intensity_transforms": [
+            "gamma_inverse_factor",
+            "soft_nonlinear"
+        ],
+        "policy_version": "augmentation_policy_v2",
+        "policy_sha256": "05b99a99054f366b32727c0de3066f97a897d033d384e139fa86bc7d0f6d6ce2"
+    },
+    "uncertainty": {
+        "mc_dropout_enabled": false,
+        "mc_samples": null,
+        "temperature_scaling_enabled": false,
+        "calibration_split": "validate"
+    },
+    "evaluation": {
+        "validation_split": "validate",
+        "threshold_selection_split": "validate",
+        "test_tuning_allowed": false,
+        "checkpoint_metric": "macro_average_precision",
+        "checkpoint_metric_mode": "max",
+        "undefined_metric_policy": "nan_with_support",
+        "metrics": [
+            "auroc",
+            "average_precision",
+            "f1",
+            "sensitivity",
+            "specificity",
+            "brier_score",
+            "ece",
+            "nll"
+        ],
+        "expert_test": {
+            "enabled_during_training": false,
+            "manifest": "D:\\Datasets\\AUR-Net\\expert_test_v1\\processed_224_v1\\expert_processed_manifest.csv",
+            "expected_images": 665,
+            "expected_studies": 596,
+            "primary_level": "study",
+            "primary_policy": "strict",
+            "secondary_policy": "no_finding_extended",
+            "sensitivity_policy": "unmentioned_negative",
+            "aggregation": "mean_probability",
+            "bootstrap_unit": "subject_id"
+        },
+        "external_test": {
+            "dataset": "VinDr-CXR",
+            "enabled_during_training": false,
+            "manifest": "D:\\Datasets\\AUR-Net\\vindr_external_v1\\vindr_test_manifest.csv",
+            "expected_images": 3000,
+            "readiness": "pending_integrity_validation"
+        }
+    },
+    "provenance": {
+        "hardware_config_sha256": "7dcbf972a904977ccee7a0325bb3f0c5811da7002fddfa7bf843bc12c8b1cf52",
+        "editable_report_sha256": "34f76fba536105eda7fa9074f0ea8a2f9232663912d4dea8693e865283cc54ee",
+        "labels_config_sha256": "074f0cdf6e9127a3c28a77a4fe5245a601d4615d4bc7d65ce9005de3be59a71b",
+        "class_weights_config_sha256": "37efabe1a67a2d88f42bf42babe3c1da385d7130ffe17ae76c1aa5d39c68f2eb",
+        "metadata_sha256": "30c2224f1e5d0d87f85f3c2f92dc4d99e56cbc262217241929385af1e75a82ff"
+    }
+}

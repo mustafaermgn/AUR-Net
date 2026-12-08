@@ -1,0 +1,142 @@
+{
+  "version": "aggregate_metrics_contract_v1",
+  "stage": "2.11.7.1",
+  "task": "multi_label_binary_classification",
+  "classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Pneumonia",
+    "Pneumothorax",
+    "Pleural Effusion"
+  ],
+  "metrics": {
+    "ranking": [
+      "auroc",
+      "average_precision"
+    ],
+    "threshold": [
+      "f1",
+      "precision",
+      "sensitivity",
+      "specificity",
+      "accuracy",
+      "balanced_accuracy"
+    ],
+    "calibration": [
+      "brier_score",
+      "ece",
+      "nll"
+    ]
+  },
+  "primary_metric": "macro_average_precision",
+  "secondary_metric": "macro_auroc",
+  "input_contract": {
+    "targets_shape": [
+      "N",
+      6
+    ],
+    "probabilities_shape": [
+      "N",
+      6
+    ],
+    "evaluation_mask_shape": [
+      "N",
+      6
+    ],
+    "thresholds_shape": [
+      6
+    ],
+    "calculation_dtype": "float64",
+    "active_targets": [
+      0,
+      1
+    ],
+    "probability_range": [
+      0.0,
+      1.0
+    ],
+    "global_probability_finiteness": true,
+    "evaluation_mask_dtype": "boolean",
+    "mask_before_metric_calculation": true
+  },
+  "evaluation_policy": {
+    "primary": "explicit_positive_negative_only",
+    "include_uncertain": false,
+    "include_missing": false,
+    "include_weak_negative": false,
+    "use_training_label_weights": false,
+    "use_training_class_weights": false
+  },
+  "per_class": {
+    "preserve_class_order": true,
+    "report_all_classes": true,
+    "report_positive_support": true,
+    "report_negative_support": true,
+    "report_ignored_support": true,
+    "report_prevalence": true,
+    "report_undefined_reason": true
+  },
+  "macro": {
+    "method": "equal_mean_of_defined_class_metrics",
+    "defined_support": "metric_specific",
+    "undefined_class_policy": "exclude_and_report",
+    "all_undefined_policy": "nan",
+    "report_defined_classes": true,
+    "report_undefined_classes": true,
+    "report_defined_class_count": true,
+    "report_undefined_class_count": true,
+    "class_support_weighting": false,
+    "model_comparison_policy": "report_common_defined_class_support"
+  },
+  "micro": {
+    "ranking_method": "pool_valid_targets_and_probabilities",
+    "ranking_single_class_policy": "nan_with_support",
+    "threshold_method": "sum_per_class_confusion_counts",
+    "threshold_decision_rule": "probability_greater_than_or_equal_to_threshold",
+    "preserve_class_specific_thresholds": true,
+    "balanced_accuracy": "mean_of_pooled_sensitivity_and_specificity",
+    "balanced_accuracy_requires_both": true,
+    "calibration_method": "pool_all_valid_label_positions",
+    "ece_method": "recompute_bins_after_pooling",
+    "empty_support_policy": "nan",
+    "report_pooled_support": true,
+    "report_pooled_confusion_counts": true
+  },
+  "undefined_metrics": {
+    "zero_denominator": "nan",
+    "ranking_single_class": "nan",
+    "calibration_single_class": "defined_if_nonempty",
+    "serialization": null
+  },
+  "threshold_policy": {
+    "fit_split": "validate",
+    "test_optimization_allowed": false,
+    "frozen_thresholds_required_for_test": true,
+    "ranking_uses_thresholds": false,
+    "calibration_uses_thresholds": false
+  },
+  "calibration": {
+    "reuse_existing_module": true,
+    "ece_bins": 15,
+    "nll_epsilon": 1e-07,
+    "probability_clipping": "nll_only"
+  },
+  "comparison": {
+    "same_dataset": true,
+    "same_evaluation_mask": true,
+    "same_class_order": true,
+    "same_metric_policy": true,
+    "same_evaluation_unit": true,
+    "report_class_support": true,
+    "report_undefined_metrics": true
+  },
+  "serialization": {
+    "undefined_metric": null,
+    "allow_nan_json": false
+  },
+  "source_evaluation_policy_sha256": "1d3418397cd4ce712c39608ae2e2d072d33bc9bae9e7c1384f7b71f9a39d34b1",
+  "source_calibration_contract_sha256": "cc54a0dd2494f8f0ba09ef131aac0bdff1079eb74334302b3aba05ff8f1140aa",
+  "source_calibration_acceptance_sha256": "4db2d0d85cc6384d77cad53d0ff83056f9c18a775ed77a812e8ff7cc613b86e0",
+  "research_only": true
+}

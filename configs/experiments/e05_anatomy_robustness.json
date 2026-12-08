@@ -1,0 +1,22 @@
+{
+    "experiment": {
+        "name": "e05_anatomy_robustness"
+    },
+    "data": {
+        "train_label_strategy": "u_ignore"
+    },
+    "model": {
+        "anatomy_enabled": true,
+        "uncertainty_enabled": false,
+        "robustness_enabled": true
+    },
+    "loss": {
+        "anatomy_lambda": 0.1,
+        "robustness_lambda": 0.1
+    },
+    "uncertainty": {
+        "mc_dropout_enabled": false,
+        "mc_samples": null,
+        "temperature_scaling_enabled": false
+    }
+}

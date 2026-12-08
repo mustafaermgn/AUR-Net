@@ -1,0 +1,102 @@
+{
+  "version": "ranking_metrics_contract_v1",
+  "status": "provisional",
+  "research_only": true,
+  "classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Pneumonia",
+    "Pneumothorax",
+    "Pleural Effusion"
+  ],
+  "num_classes": 6,
+  "inputs": {
+    "probabilities": {
+      "shape": [
+        "N",
+        6
+      ],
+      "dtype": "floating",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "require_finite": true
+    },
+    "targets": {
+      "shape": [
+        "N",
+        6
+      ],
+      "valid_values": [
+        0,
+        1
+      ],
+      "validate_active_positions_only": true
+    },
+    "evaluation_mask": {
+      "shape": [
+        "N",
+        6
+      ],
+      "dtype": "bool"
+    }
+  },
+  "validation": {
+    "require_matching_shapes": true,
+    "allow_empty_dataset": true,
+    "reject_nonfinite_probabilities": true,
+    "reject_out_of_range_probabilities": true,
+    "reject_nonbinary_active_targets": true,
+    "reject_nonboolean_mask": true,
+    "modify_input_arrays": false
+  },
+  "computation": {
+    "backend": "scikit-learn",
+    "dtype": "float64",
+    "auroc_function": "roc_auc_score",
+    "ap_function": "average_precision_score",
+    "mask_before_metric": true,
+    "training_weights_enabled": false,
+    "decision_threshold_required": false,
+    "tie_handling": "group_equal_scores"
+  },
+  "undefined_metrics": {
+    "no_valid_labels": "nan",
+    "no_positive_labels": "nan",
+    "no_negative_labels": "nan",
+    "runtime_representation": "float_nan",
+    "json_representation": null,
+    "report_reason": true
+  },
+  "per_class_output": {
+    "fields": [
+      "class_name",
+      "auroc",
+      "average_precision",
+      "valid_support",
+      "positive_support",
+      "negative_support",
+      "ignored_support",
+      "prevalence",
+      "defined",
+      "undefined_reason"
+    ]
+  },
+  "reference_validation": {
+    "auroc": "independent_pairwise_comparison",
+    "average_precision": "independent_grouped_threshold_integration",
+    "reference_dtype": "float64",
+    "absolute_tolerance": 1e-12,
+    "relative_tolerance": 1e-10,
+    "seed": 42
+  },
+  "safety": {
+    "real_images_used": false,
+    "validation_predictions_used": false,
+    "test_predictions_used": false,
+    "model_training_started": false,
+    "clinical_validation": false
+  }
+}

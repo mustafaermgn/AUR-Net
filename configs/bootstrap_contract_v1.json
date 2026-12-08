@@ -1,0 +1,125 @@
+{
+  "version": "bootstrap_contract_v1",
+  "stage": "2.11.8.1",
+  "task": "multi_label_binary_classification",
+  "classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Pneumonia",
+    "Pneumothorax",
+    "Pleural Effusion"
+  ],
+  "metrics": [
+    "auroc",
+    "average_precision",
+    "f1",
+    "precision",
+    "sensitivity",
+    "specificity",
+    "accuracy",
+    "balanced_accuracy",
+    "brier_score",
+    "ece",
+    "nll"
+  ],
+  "primary_metric": "macro_average_precision",
+  "secondary_metric": "macro_auroc",
+  "bootstrap": {
+    "method": "nonparametric_cluster_bootstrap",
+    "n_replicates": 2000,
+    "seed": 42,
+    "sampling_with_replacement": true,
+    "sampled_cluster_count": "original_unique_cluster_count",
+    "preserve_cluster_records": true,
+    "preserve_cluster_multiplicity": true,
+    "allow_variable_record_count": true,
+    "stratified_sampling": false,
+    "redraw_undefined_replicates": false,
+    "calculation_dtype": "float64"
+  },
+  "confidence_interval": {
+    "method": "percentile",
+    "confidence_level": 0.95,
+    "lower_quantile": 0.025,
+    "upper_quantile": 0.975,
+    "quantile_interpolation": "linear",
+    "point_estimate": "original_dataset_metric",
+    "minimum_valid_fraction": 0.95,
+    "undefined_replicates": "exclude_and_report",
+    "insufficient_valid_replicates": "undefined_interval",
+    "report_valid_replicates": true,
+    "report_undefined_replicates": true,
+    "force_point_estimate_inside_interval": false
+  },
+  "sampling_units": {
+    "mimic_internal": "subject_id",
+    "mimic_expert_study": "subject_id",
+    "mimic_expert_image": "subject_id",
+    "vindr_external": "verified_patient_id_else_image_id"
+  },
+  "paired_comparison": {
+    "enabled": true,
+    "same_sample_indices": true,
+    "same_evaluation_mask": true,
+    "same_evaluation_unit": true,
+    "same_class_order": true,
+    "same_metric_policy": true,
+    "difference_direction": "candidate_minus_reference",
+    "undefined_pair_policy": "exclude_if_either_undefined",
+    "macro_class_support": "fixed_original_common_defined_classes",
+    "macro_replicate_policy": "undefined_if_required_class_undefined",
+    "allow_independent_resampling": false,
+    "lower_is_better": [
+      "brier_score",
+      "ece",
+      "nll"
+    ],
+    "higher_is_better": [
+      "auroc",
+      "average_precision",
+      "f1",
+      "precision",
+      "sensitivity",
+      "specificity",
+      "accuracy",
+      "balanced_accuracy"
+    ]
+  },
+  "macro_confidence_interval": {
+    "class_support": "fixed_original_defined_classes",
+    "undefined_required_class": "undefined_replicate",
+    "allow_changing_class_estimand": false
+  },
+  "evaluation_policy": {
+    "mask": "explicit_positive_negative_only",
+    "use_training_label_weights": false,
+    "use_training_class_weights": false,
+    "thresholds": "frozen_before_test",
+    "calibration": "frozen_before_test",
+    "refit_thresholds_per_replicate": false,
+    "refit_calibration_per_replicate": false,
+    "retrain_model_per_replicate": false
+  },
+  "resources": {
+    "device": "cpu",
+    "stream_replicates": true,
+    "store_all_resampled_images": false,
+    "store_all_resampled_predictions": false,
+    "default_parallel_workers": 1
+  },
+  "limitations": {
+    "conditional_on_trained_model": true,
+    "captures_training_seed_variability": false,
+    "guarantees_nominal_coverage": false,
+    "multiple_comparison_adjustment": "separate_inference_protocol_required",
+    "external_image_bootstrap_limitation": "cannot_account_for_unknown_patient_dependence"
+  },
+  "serialization": {
+    "undefined_metric": null,
+    "allow_nan_json": false
+  },
+  "source_evaluation_policy_sha256": "1d3418397cd4ce712c39608ae2e2d072d33bc9bae9e7c1384f7b71f9a39d34b1",
+  "source_aggregate_acceptance_sha256": "6114ecdee00ef9b73c78e8bfb2ed1187b28b1f49c9143d9d88c57ca7674ef28b",
+  "research_only": true
+}
