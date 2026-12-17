@@ -1,0 +1,10 @@
+{
+  "version": "publication_analysis_v4a_preprocessing_sensitivity",
+  "amends": "publication_analysis_v4_public_models.json",
+  "type": "post hoc sensitivity analysis; added AFTER the v4 public-model results were seen",
+  "recorded_at": "2026-12-17T03:00:00+03:00",
+  "approved_by": "principal investigator (chat approval, 2026-12-17)",
+  "reason": "v4 fed all public models the AUR-Net square-padded 224x224 images. TorchXRayVision models were trained with long-side center cropping; a mismatch may disadvantage them.",
+  "analysis": "rebuild the 3000 VinDr images from DICOM with identical intensity steps (modality LUT, 0.5-99.5 percentile scaling, MONOCHROME1 inversion) but TorchXRayVision geometry (XRayCenterCrop + skimage XRayResizer 224); re-run the six public models; AUR-Net predictions unchanged",
+  "reporting": "both preprocessing results are reported for every model; the v4 (shared preprocessing) result remains the prespecified one; for each public model the more favourable of the two is used as the conservative comparison in the text"
+}

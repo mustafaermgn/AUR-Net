@@ -1,0 +1,39 @@
+{
+  "version": "publication_analysis_v3_external",
+  "amends": ["publication_analysis_v1.json", "publication_analysis_v2_seeds.json"],
+  "amendment_type": "addition_only; v1 and v2 endpoints, populations, estimation procedures and the internal decision rule remain unchanged",
+  "recorded_at": "2026-12-17T00:00:00+03:00",
+  "recorded_before_any_external_result": true,
+  "approved_by": "principal investigator (chat approval of roadmap stage 2, 2026-12-17)",
+  "disclosure": {
+    "results_seen_before_this_amendment": [
+      "All internal MIMIC and expert-report results of all 24 runs (8 configurations x seeds 42, 43, 44)",
+      "VinDr-CXR test manifest label counts only (positives per class: Atelectasis 86, Cardiomegaly 309, Consolidation 96, Pneumonia 246, Pneumothorax 18, Pleural Effusion 111; No Finding 2051; n = 3000)"
+    ],
+    "results_not_seen_before_this_amendment": [
+      "Any model prediction, metric or localization result on VinDr-CXR"
+    ],
+    "model_changes_after_internal_results": "none; the 24 evaluated checkpoints are the ones selected by validation macro AP during training"
+  },
+  "external_population": "complete official 3000-image VinDr-CXR test manifest (unchanged from v1); consensus image labels; every image evaluable for every class",
+  "runs": "all 24 runs, each evaluated once on the external cohort with its frozen temperature and validation-only thresholds; no run is excluded or re-evaluated because of its external result",
+  "endpoints": {
+    "external_main": {
+      "name": "macro/auroc on VinDr-CXR",
+      "reason": "external prevalences (0.6%-10.3%) differ strongly from the internal explicit-label prevalences (12%-97.5%); AP depends directly on prevalence, AUROC does not, so AUROC is the more comparable summary of cross-institution ranking"
+    },
+    "external_secondary": [
+      "macro/average_precision on VinDr-CXR, reported with per-class prevalence",
+      "generalization gap per run: internal macro AUROC minus external macro AUROC",
+      "macro ECE and Brier score on VinDr-CXR",
+      "per-class AUROC and AP with positive counts"
+    ],
+    "external_contrast": "for each seed s, e07_aur_net(s) - e00_baseline(s) in external macro AUROC and macro AP, paired image-level bootstrap (2000 replicates, percentile 95% interval) as in v1; plus the mean over seeds",
+    "external_consistency_statement": "a consistent external advantage of e07 over e00 is stated only if the mean paired difference in external macro AUROC is > 0 and the lower 95% bound is > 0 for every seed; otherwise report that it was not demonstrated. This statement is confirmatory only for external macro AUROC; all other external contrasts are secondary with nominal intervals",
+    "localization": "exploratory, as in v1 (e00 and e07 for all seeds; e01 and e06 seed 42 additionally)"
+  },
+  "reporting_caveats": [
+    "Pneumothorax has 18 external positives; its per-class estimates are flagged as imprecise",
+    "VinDr-CXR label definitions are radiologist consensus labels and differ from the report-derived MIMIC labels"
+  ]
+}

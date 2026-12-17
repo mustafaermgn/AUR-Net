@@ -1,0 +1,32 @@
+{
+  "version": "publication_analysis_v4_public_models",
+  "amends": ["publication_analysis_v1.json", "publication_analysis_v2_seeds.json", "publication_analysis_v3_external.json"],
+  "amendment_type": "addition_only; all earlier endpoints, rules and results remain unchanged",
+  "recorded_at": "2026-12-17T02:00:00+03:00",
+  "recorded_before_any_public_model_result": true,
+  "approved_by": "principal investigator (chat approval, 2026-12-17)",
+  "disclosure": {
+    "results_seen_before_this_amendment": [
+      "All internal, expert and VinDr-CXR external results of the 24 AUR-Net factorial runs"
+    ],
+    "results_not_seen_before_this_amendment": [
+      "Any prediction or metric of any public pretrained model on any cohort"
+    ]
+  },
+  "purpose": "place AUR-Net's external performance in context of published, independently trained chest X-ray classifiers evaluated under identical conditions",
+  "population": "the same complete 3000-image VinDr-CXR test cohort, same preprocessed 224x224 images (project/outputs/preprocessing/vindr/images.npy), same six classes and labels",
+  "internal_cohort_excluded": "public MIMIC-trained models may have seen our internal test images during training; they are therefore compared only on VinDr-CXR",
+  "models": {
+    "torchxrayvision_densenet121": ["densenet121-res224-all", "densenet121-res224-mimic_ch", "densenet121-res224-mimic_nb", "densenet121-res224-chex", "densenet121-res224-nih", "densenet121-res224-pc"],
+    "class_mapping": "Atelectasis, Cardiomegaly, Consolidation, Pneumonia, Pneumothorax, Effusion -> our six classes; a class the model was not trained on is reported as missing and the model's macro value is computed only over its available classes and flagged",
+    "input": "uint8 image normalized with torchxrayvision.datasets.normalize(x, 255), one channel, 224x224; no model-specific recropping",
+    "inference": "single deterministic forward pass, no calibration or threshold tuning on any VinDr data"
+  },
+  "endpoints": {
+    "main": "macro AUROC over the six classes on VinDr-CXR",
+    "secondary": ["macro AP", "per-class AUROC and AP"],
+    "contrast": "AUR-Net (e07, each seed) minus each public model in macro AUROC, paired image bootstrap, 2000 replicates, percentile 95% interval; plus the mean over seeds",
+    "interpretation": "descriptive; no superiority claim unless the lower 95% bound exceeds 0 for all three seeds. Differences in training data size and source are reported next to every model"
+  },
+  "reporting": "every listed model is reported whatever its result; no model is dropped after results are seen"
+}
